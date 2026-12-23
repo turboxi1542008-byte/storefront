@@ -1,58 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Storefront</title>
-<style>
-body{font-family:Arial,sans-serif;margin:0;padding:0;background:#f8f9fa;color:#222}
-header{background:#111;color:#fff;padding:1.5rem;text-align:center}
-.container{max-width:960px;margin:2rem auto;padding:0 1rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
-.card{background:#fff;border-radius:8px;padding:1.25rem;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
-.price{font-size:1.2rem;font-weight:bold;color:#0a7;margin:.5rem 0}
-.btn{display:inline-block;padding:.6rem 1rem;margin-top:.5rem;border:none;border-radius:5px;color:#fff;background:#25D366;font-weight:bold;cursor:pointer}
-.upi{background:#fff;padding:1.25rem;border-radius:8px;margin-top:2rem;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storefront</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f8f9fa; color: #222; }
+    header { background: #111; color: #fff; padding: 1.5rem; text-align: center; }
+    .container { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+    .card, .box { background: #fff; border-radius: 8px; padding: 1.25rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .box { margin-top: 1.5rem; }
+    .price { font-size: 1.2rem; font-weight: bold; color: #0a7; margin: .5rem 0; }
+    .qty-row { display: flex; align-items: center; gap: .6rem; margin-top: .75rem; }
+    .qty-btn { padding: .35rem .75rem; border: 1px solid #ccc; background: #eee; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .btn { display: inline-block; padding: .6rem 1rem; margin-top: .75rem; border: none; border-radius: 5px; color: #fff; background: #25D366; font-weight: bold; cursor: pointer; }
+    .btn-secondary { background: #555; margin-left: .5rem; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: .6rem; margin-top: .4rem; margin-bottom: .8rem; border: 1px solid #ccc; border-radius: 5px; font-family: inherit; }
+    .cart-bar { background: #eef9f2; border: 1px solid #b7e4c7; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  </style>
 </head>
 <body>
-<header>
-<h1>My Storefront</h1>
-<p>Order directly via WhatsApp or UPI</p>
-</header>
-<div class="container">
-<div class="grid">
-<div class="card">
-<h3>Classic T-Shirt</h3>
-<p>100% cotton everyday tee.</p>
-<div class="price">Rs. 499</div>
-<button class="btn" onclick="orderWhatsApp('Classic T-Shirt')">Order on WhatsApp</button>
-</div>
-<div class="card">
-<h3>Canvas Tote Bag</h3>
-<p>Durable eco-friendly carryall.</p>
-<div class="price">Rs. 299</div>
-<button class="btn" onclick="orderWhatsApp('Canvas Tote Bag')">Order on WhatsApp</button>
-</div>
-<div class="card">
-<h3>Ceramic Mug</h3>
-<p>350ml matte finish mug.</p>
-<div class="price">Rs. 349</div>
-<button class="btn" onclick="orderWhatsApp('Ceramic Mug')">Order on WhatsApp</button>
-</div>
-</div>
-<div class="upi">
-<h2>Payment & Contact</h2>
-<p>UPI ID: <strong>dansunildany13@okicici</strong></p>
-<p>WhatsApp: <strong>917356099710</strong></p>
-</div>
-</div>
-<script>
-function orderWhatsApp(item) {
-  var num = "917356099710";
-  var msg = encodeURIComponent("Hi, I want to order " + item + ". UPI: dansunildany13@okicici");
-  window.open("https://api.whatsapp.com/send?phone=" + num + "&text=" + msg, "_blank");
-}
-</script>
+  <header>
+    <h1>My Storefront</h1>
+    <p>Quality essentials delivered to your door</p>
+  </header>
+  <div class="container">
+    <div class="cart-bar">
+      <div><strong>Cart:</strong> <span id="cart-count">0</span> item(s) | <strong>Total:</strong> Rs. <span id="cart-total">0</span></div>
+      <div>
+        <button class="btn" style="margin-top:0" onclick="orderCartWhatsApp()">Order Cart on WhatsApp</button>
+        <button class="btn btn-secondary" style="margin-top:0" onclick="clearCart()">Clear</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Classic T-Shirt</h3>
+        <p>100% cotton everyday tee.</p>
+        <div class="price">Rs. 499</div>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="updateQty('Classic T-Shirt', 499, -1)">-</button>
+          <span id="qty-Classic T-Shirt">0</span>
+          <button class="qty-btn" onclick="updateQty('Classic T-Shirt', 499, 1)">+</button>
+        </div>
+        <button class="btn" onclick="orderWhatsApp('Classic T-Shirt', 499)">Order on WhatsApp</button>
+      </div>
+      <div class="card">
+        <h3>Canvas Tote Bag</h3>
+        <p>Durable eco-friendly carryall.</p>
+        <div class="price">Rs. 299</div>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="updateQty('Canvas Tote Bag', 299, -1)">-</button>
+          <span id="qty-Canvas Tote Bag">0</span>
+          <button class="qty-btn" onclick="updateQty('Canvas Tote Bag', 299, 1)">+</button>
+        </div>
+        <button class="btn" onclick="orderWhatsApp('Canvas Tote Bag', 299)">Order on WhatsApp</button>
+      </div>
+      <div class="card">
+        <h3>Ceramic Mug</h3>
+        <p>350ml matte finish mug.</p>
+        <div class="price">Rs. 349</div>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="updateQty('Ceramic Mug', 349, -1)">-</button>
+          <span id="qty-Ceramic Mug">0</span>
+          <button class="qty-btn" onclick="updateQty('Ceramic Mug', 349, 1)">+</button>
+        </div>
+        <button class="btn" onclick="orderWhatsApp('Ceramic Mug', 349)">Order on WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Delivery Details</h2>
+      <label for="pincode">Delivery Pincode</label>
+      <input type="text" id="pincode" placeholder="Enter 6-digit pincode" maxlength="10">
+      <label for="address">Delivery Address</label>
+      <textarea id="address" rows="2" placeholder="House/Flat no., Street, City, State"></textarea>
+    </div>
+
+    <div class="box">
+      <h2>Shipping &amp; Returns</h2>
+      <p><strong>Shipping:</strong> Orders are dispatched within 1-2 business days and delivered across India in 3-5 business days.</p>
+      <p><strong>Returns:</strong> 7-day easy returns/exchanges for unused items in original packaging. Message us on WhatsApp with your order details.</p>
+    </div>
+
+    <div class="box">
+      <h2>Payment &amp; Contact</h2>
+      <p>UPI ID: <strong>dansunildany13@okicici</strong></p>
+      <p>WhatsApp: <strong>917356099710</strong></p>
+    </div>
+  </div>
+
+  <script>
+    var cart = {};
+    var prices = {
+      'Classic T-Shirt': 499,
+      'Canvas Tote Bag': 299,
+      'Ceramic Mug': 349
+    };
+
+    function updateQty(item, price, delta) {
+      var next = (cart[item] || 0) + delta;
+      if (next < 0) next = 0;
+      if (next === 0) {
+        delete cart[item];
+      } else {
+        cart[item] = next;
+      }
+      document.getElementById('qty-' + item).textContent = next;
+      renderCart();
+    }
+
+    function renderCart() {
+      var count = 0;
+      var total = 0;
+      for (var item in cart) {
+        count += cart[item];
+        total += cart[item] * prices[item];
+      }
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-total').textContent = total;
+    }
+
+    function clearCart() {
+      cart = {};
+      for (var item in prices) {
+        document.getElementById('qty-' + item).textContent = 0;
+      }
+      renderCart();
+    }
+
+    function getDeliveryText() {
+      var pincode = document.getElementById('pincode').value.trim() || 'Not provided';
+      var address = document.getElementById('address').value.trim() || 'Not provided';
+      return ' | Pincode: ' + pincode + ' | Address: ' + address;
+    }
+
+    function openWhatsApp(text) {
+      var base = ['https://api', 'whatsapp', 'com/send?phone=917356099710&text='].join('.');
+      window.open(base + encodeURIComponent(text), '_blank');
+    }
+
+    function orderWhatsApp(item, price) {
+      var qty = cart[item] || 1;
+      var total = qty * price;
+      var text = 'Hi, I want to order ' + qty + 'x ' + item + ' (Total: Rs. ' + total + '). UPI: dansunildany13@okicici' + getDeliveryText();
+      openWhatsApp(text);
+    }
+
+    function orderCartWhatsApp() {
+      var items = [];
+      var total = 0;
+      for (var item in cart) {
+        items.push(cart[item] + 'x ' + item);
+        total += cart[item] * prices[item];
+      }
+      if (items.length === 0) {
+        alert('Your cart is empty. Please add at least one item.');
+        return;
+      }
+      var text = 'Hi, I want to order: ' + items.join(', ') + ' (Total: Rs. ' + total + '). UPI: dansunildany13@okicici' + getDeliveryText();
+      openWhatsApp(text);
+    }
+  </script>
 </body>
 </html>
