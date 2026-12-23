@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storefront</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;padding:0;background:#f8f9fa;color:#222}
+header{background:#111;color:#fff;padding:1.5rem;text-align:center}
+.container{max-width:960px;margin:2rem auto;padding:0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
+.card{background:#fff;border-radius:8px;padding:1.25rem;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.price{font-size:1.2rem;font-weight:bold;color:#0a7;margin:.5rem 0}
+.btn{display:inline-block;padding:.6rem 1rem;margin-top:.5rem;border:none;border-radius:5px;color:#fff;background:#25D366;font-weight:bold;cursor:pointer}
+.upi{background:#fff;padding:1.25rem;border-radius:8px;margin-top:2rem;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+</style>
+</head>
+<body>
+<header>
+<h1>My Storefront</h1>
+<p>Order directly via WhatsApp or UPI</p>
+</header>
+<div class="container">
+<div class="grid">
+<div class="card">
+<h3>Classic T-Shirt</h3>
+<p>100% cotton everyday tee.</p>
+<div class="price">Rs. 499</div>
+<button class="btn" onclick="orderWhatsApp('Classic T-Shirt')">Order on WhatsApp</button>
+</div>
+<div class="card">
+<h3>Canvas Tote Bag</h3>
+<p>Durable eco-friendly carryall.</p>
+<div class="price">Rs. 299</div>
+<button class="btn" onclick="orderWhatsApp('Canvas Tote Bag')">Order on WhatsApp</button>
+</div>
+<div class="card">
+<h3>Ceramic Mug</h3>
+<p>350ml matte finish mug.</p>
+<div class="price">Rs. 349</div>
+<button class="btn" onclick="orderWhatsApp('Ceramic Mug')">Order on WhatsApp</button>
+</div>
+</div>
+<div class="upi">
+<h2>Payment & Contact</h2>
+<p>UPI ID: <strong>your-upi@bank</strong></p>
+<p>WhatsApp: <strong>919876543210</strong></p>
+</div>
+</div>
+<script>
+function orderWhatsApp(item) {
+  var num = "919876543210";
+  var msg = encodeURIComponent("Hi, I want to order " + item + ". UPI: your-upi@bank");
+  window.open("https://api.whatsapp.com/send?phone=" + num + "&text=" + msg, "_blank");
+}
+</script>
+</body>
+</html>
